@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+# Bumps the plugin version when the commit subject starts with a bump prefix,
+# then amends the commit with the new version and the prefix removed:
+#   git commit -m "patch: fix: button styles"   ->  0.1.0 -> 0.1.1, subject "fix button styles"
+#   git commit -m "minor: feat: add form skill"      ->  0.1.1 -> 0.2.0, subject "add form skill"
+#   git commit -m "major: feat: new API"             ->  0.2.0 -> 1.0.0, subject "new API"
+# Commits without a prefix are left alone.
+
+# Skip the re-run triggered by our own amend, and rebases, cherry-picks and merges.
+[ -n "$VERSION_BUMP_RUNNING" ] && exit 0
+git_dir=$(git rev-parse --git-dir)
+if [ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ] || [ -f "$git_dir/CHERRY_PICK_HEAD" ]; then
+    exit 0
+fi
+[ "$(git rev-list --parents -n 1 HEAD | wc -w)" -gt 2 ] && exit 0
+
+commit_msg=$(git show --no-patch --format=%B HEAD)
+subject=$(printf '%s\n' "$commit_msg" | head -n 1)
+body=$(printf '%s\n' "$commit_msg" | tail -n +2)
+
+bump=$(printf '%s\n' "$subject" | sed -nE 's/^(major|minor|patch)[[:space:]]*(:.*)?$/\1/Ip' | tr '[:upper:]' '[:lower:]')
+[ -z "$bump" ] && exit 0
+
+new_version=$(node scripts/version-control.mjs "$bump") || {
+    echo "post-commit: version bump failed, commit left as it is" >&2
+    exit 0
+}
+
+new_subject=$(printf '%s\n' "$subject" | sed -E 's/^(major|minor|patch)[[:space:]]*:?[[:space:]]*//I')
+[ -z "$new_subject" ] && new_subject="Release v$new_version"
+
+printf '%s\n%s\n' "$new_subject" "$body" \
+    | VERSION_BUMP_RUNNING=1 git commit --amend --no-verify --quiet -F -
+
+echo "post-commit: angular-agentic-kit $bump -> v$new_version"
+exit 0

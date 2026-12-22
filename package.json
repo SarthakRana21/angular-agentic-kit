@@ -1,0 +1,15 @@
+{
+  "name": "angular-kit-dev",
+  "private": true,
+  "description": "Development tooling for the angular-agentic-kit Claude Code plugin. Not shipped with the plugin.",
+  "license": "MIT",
+  "scripts": {
+    "prepare": "husky",
+    "validate": "claude plugin validate . && claude plugin validate ./plugins/angular-kit --profile directory",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "yaml": "^2.9.1"
+  }
+}

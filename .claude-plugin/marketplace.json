@@ -1,0 +1,14 @@
+{
+  "name": "angular-agentic-kit",
+  "description": "Plugins for Claude Code",
+  "owner": {
+    "name": "Sarthak Rana"
+  },
+  "plugins": [
+    {
+      "name": "angular-agentic-kit",
+      "source": "./plugins/angular-kit",
+      "description": "angular-agentic-kit is a multi-agent AI orchestration toolkit and CLI workflow built specifically for Angular development."
+    }
+  ]
+}

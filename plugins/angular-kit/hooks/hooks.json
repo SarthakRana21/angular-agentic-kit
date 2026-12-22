@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start.mjs"] }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/subagent-start.mjs"] }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|SendMessage|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|SubagentHandback|TaskStop|AskUserQuestion|mcp__.*angular-cli__.*|mcp__plugin_angular-agentic-kit_playwright__.*|mcp__plugin_angular-agentic-kit_chrome-devtools__.*",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guardrails.mjs"], "timeout": 600 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell|TaskStop|AskUserQuestion|mcp__plugin_angular-agentic-kit_chrome-devtools__.*",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guardrails.mjs"] }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^(angular-agentic-kit:)?(developer-agent:|testing-agent:)?(plan-agent|architect-agent|developer-agent|typescript-developer|ui-developer|security-agent|testing-agent|logic-tester|e2e-tester|visual-tester)$",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guardrails.mjs"], "timeout": 600 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guardrails.mjs"] }
+        ]
+      }
+    ]
+  }
+}
